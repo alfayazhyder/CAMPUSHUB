@@ -162,7 +162,6 @@ import { environment } from '../../environments/environment';
                   <th>#</th>
                   <th>Name</th>
                   <th>Username</th>
-                  <th>Password</th>
                   <th>Actions</th>
                 </tr>
               </thead>
@@ -173,7 +172,6 @@ import { environment } from '../../environments/environment';
                   <td>
                     <code class="uname">{{ s.username }}</code>
                   </td>
-                  <td>{{ s.password }}</td>
                   <td class="actions-cell">
                     <button class="btn-edit" (click)="editMember(s)">✏️ Edit</button
                     ><button class="btn-delete" (click)="deleteMember(s.id)">🗑️ Delete</button>
@@ -219,7 +217,6 @@ import { environment } from '../../environments/environment';
                   <th>#</th>
                   <th>Name</th>
                   <th>Username</th>
-                  <th>Password</th>
                   <th>Actions</th>
                 </tr>
               </thead>
@@ -230,7 +227,6 @@ import { environment } from '../../environments/environment';
                   <td>
                     <code class="uname">{{ s.username }}</code>
                   </td>
-                  <td>{{ s.password }}</td>
                   <td class="actions-cell">
                     <button class="btn-edit" (click)="editMember(s)">✏️ Edit</button
                     ><button class="btn-delete" (click)="deleteMember(s.id)">🗑️ Delete</button>
@@ -276,7 +272,6 @@ import { environment } from '../../environments/environment';
                   <th>#</th>
                   <th>Name</th>
                   <th>Username</th>
-                  <th>Password</th>
                   <th>Actions</th>
                 </tr>
               </thead>
@@ -287,7 +282,6 @@ import { environment } from '../../environments/environment';
                   <td>
                     <code class="uname">{{ s.username }}</code>
                   </td>
-                  <td>{{ s.password }}</td>
                   <td class="actions-cell">
                     <button class="btn-edit" (click)="editMember(s)">✏️ Edit</button
                     ><button class="btn-delete" (click)="deleteMember(s.id)">🗑️ Delete</button>
@@ -834,6 +828,7 @@ export class AdminDashboardComponent implements OnInit {
   }
 
   logout() {
+    this.http.post("/api/auth/logout", {}).subscribe();
     localStorage.clear();
     this.router.navigate(['/login']);
   }

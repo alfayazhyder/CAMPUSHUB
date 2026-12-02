@@ -16,7 +16,6 @@ import java.util.Optional;
  */
 @RestController
 @RequestMapping("/api/auth")
-@CrossOrigin(originPatterns = "https://*.vercel.app")
 public class AuthController {
 
     @Autowired
@@ -25,14 +24,23 @@ public class AuthController {
     @Autowired
     private UserService userService;
 
+    private final org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder passwords = new org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder();
+
+    @PostMapping("/logout")
+    public void logout(jakarta.servlet.http.HttpServletRequest request) {
+        if (request.getSession(false) != null) request.getSession(false).invalidate();
+    }
+
     // ===== LOGIN =====
     @PostMapping("/login")
-    public ResponseEntity<?> login(@RequestBody User loginRequest) {
+    public ResponseEntity<?> login(@RequestBody User loginRequest, jakarta.servlet.http.HttpServletRequest request) {
         Optional<User> userOptional = userRepository.findByUsername(loginRequest.getUsername());
 
         if (userOptional.isPresent()) {
             User user = userOptional.get();
-            if (user.getPassword().equals(loginRequest.getPassword())) {
+            if (loginRequest.getPassword() != null && passwords.matches(loginRequest.getPassword(), user.getPassword())) {
+                if (request.getSession(false) != null) request.getSession(false).invalidate();
+                request.getSession().setAttribute("memberId", user.getId());
                 return ResponseEntity.ok(user);
             }
         }
@@ -61,6 +69,9 @@ public class AuthController {
         if (userRepository.findByUsername(newUser.getUsername()).isPresent()) {
             return ResponseEntity.badRequest().body("Username already exists!");
         }
+        if (newUser.getPassword() == null || newUser.getPassword().isBlank()) return ResponseEntity.badRequest().build();
+        newUser.setId(null);
+        newUser.setPassword(passwords.encode(newUser.getPassword()));
         userRepository.save(newUser);
         return ResponseEntity.ok(newUser);
     }
@@ -71,7 +82,9 @@ public class AuthController {
         return userRepository.findById(id).map(user -> {
             user.setName(updatedUser.getName());
             user.setUsername(updatedUser.getUsername());
-            user.setPassword(updatedUser.getPassword());
+            if (updatedUser.getPassword() != null && !updatedUser.getPassword().isBlank()) {
+                user.setPassword(passwords.encode(updatedUser.getPassword()));
+            }
             user.setRole(updatedUser.getRole());
             user.setCourse(updatedUser.getCourse());
             user.setBatch(updatedUser.getBatch());

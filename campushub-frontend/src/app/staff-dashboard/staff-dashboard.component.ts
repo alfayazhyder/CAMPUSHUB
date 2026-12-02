@@ -1559,6 +1559,7 @@ export class StaffDashboardComponent implements OnInit {
   }
 
   logout() {
+    this.http.post("/api/auth/logout", {}).subscribe();
     localStorage.clear();
     this.router.navigate(['/login']);
   }

@@ -13,7 +13,6 @@ import java.util.List;
  */
 @RestController
 @RequestMapping("/api/fees")
-@CrossOrigin(originPatterns = "https://*.vercel.app")
 public class FeeController {
 
     @Autowired

@@ -13,7 +13,6 @@ import java.util.List;
  */
 @RestController
 @RequestMapping("/api/exam-timetable")
-@CrossOrigin(originPatterns = "https://*.vercel.app")
 public class ExamTimetableController {
 
     @Autowired

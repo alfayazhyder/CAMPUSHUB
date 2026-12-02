@@ -12,7 +12,6 @@ import java.util.List;
  */
 @RestController
 @RequestMapping("/api/notices")
-@CrossOrigin(originPatterns = "https://*.vercel.app")
 public class NoticeController {
 
     @Autowired

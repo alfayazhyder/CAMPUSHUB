@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: campushub-college-portal
+    runtime: docker
+    plan: free
+    branch: free-deployment
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/hello
+    envVars:
+      - key: SPRING_DATASOURCE_URL
+        sync: false
+      - key: SPRING_DATASOURCE_USERNAME
+        sync: false
+      - key: SPRING_DATASOURCE_PASSWORD
+        sync: false
+      - key: CAMPUSHUB_ADMIN_PASSWORD
+        generateValue: true

@@ -12,7 +12,6 @@ import java.util.List;
  */
 @RestController
 @RequestMapping("/api/academic")
-@CrossOrigin(originPatterns = "https://*.vercel.app")
 public class AcademicController {
 
     @Autowired
