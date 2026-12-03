@@ -18,7 +18,7 @@ import { environment } from '../../environments/environment';
         <div class="logo-area">
           <div class="logo-icon">🎓</div>
           <h1 class="logo-title">CampusHub</h1>
-          <p class="logo-subtitle">Your complete college companion</p>
+          <p class="logo-subtitle">Public demo · Fictional records · Changes reset on restart</p>
         </div>
         <div *ngIf="!selectedRole" class="role-section">
           <p class="role-label">Login as</p>
@@ -53,13 +53,17 @@ import { environment } from '../../environments/environment';
               }}
             </div>
           </div>
+          <div class="demo-options">
+            <button *ngFor="let account of demoAccounts[selectedRole]" type="button" class="back-btn"
+              [disabled]="isLoading" (click)="tryDemo(account[1])">Try {{ account[0] }} demo</button>
+          </div>
           <div class="input-group">
             <label>Username</label>
             <input
               type="text"
               [(ngModel)]="username"
               placeholder="{{
-                selectedRole === 'STUDENT' ? 'e.g. ALFAYAZ202529BCA01' : 'Enter username'
+                selectedRole === 'STUDENT' ? 'e.g. DEMO202529BCA01' : 'Enter username'
               }}"
               class="form-input"
               (keyup.enter)="onLogin()"
@@ -370,6 +374,18 @@ export class LoginComponent {
     private http: HttpClient,
     private router: Router,
   ) {}
+
+  demoAccounts: Record<string, string[][]> = {
+    STUDENT: [['student', 'DEMO202529BCA01']],
+    STAFF: [['teaching staff', 'TEACHER1'], ['non-teaching staff', 'OFFICE1']],
+    ADMIN: [['admin', 'DEMOADMIN']],
+  };
+
+  tryDemo(username: string) {
+    this.username = username;
+    this.password = 'CampusDemo2026!';
+    this.onLogin();
+  }
 
   selectRole(role: string) {
     this.selectedRole = role;
