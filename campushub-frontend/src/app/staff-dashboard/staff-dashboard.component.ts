@@ -1,4 +1,5 @@
-import { Component, OnInit } from '@angular/core';
+import { finalize } from 'rxjs';
+import { Component, OnInit, ChangeDetectorRef, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
@@ -1217,6 +1218,7 @@ import { environment } from '../../environments/environment';
   ],
 })
 export class StaffDashboardComponent implements OnInit {
+  private readonly view = inject(ChangeDetectorRef);
   isTeacher = true;
   staffName = '';
   tab = 'home';
@@ -1288,7 +1290,7 @@ export class StaffDashboardComponent implements OnInit {
       .get<any[]>(
         `${environment.apiUrl}/api/academic/cohort?course=${this.selectedCourse}&batch=${this.selectedBatch}`,
       )
-      .subscribe((d) => (this.academicRecords = this.sortRecords(d)));
+      .pipe(finalize(() => this.view.markForCheck())).subscribe((d) => (this.academicRecords = this.sortRecords(d)));
   }
 
   sortRecords(list: any[]): any[] {
@@ -1308,13 +1310,13 @@ export class StaffDashboardComponent implements OnInit {
       // Updated with environment literal
       this.http
         .put(`${environment.apiUrl}/api/academic/update/${this.editingId}`, payload)
-        .subscribe(() => {
+        .pipe(finalize(() => this.view.markForCheck())).subscribe(() => {
           this.cancelAEdit();
           this.loadAcademic();
         });
     } else {
       // Updated with environment literal
-      this.http.post(`${environment.apiUrl}/api/academic/save`, payload).subscribe(() => {
+      this.http.post(`${environment.apiUrl}/api/academic/save`, payload).pipe(finalize(() => this.view.markForCheck())).subscribe(() => {
         this.cancelAEdit();
         this.loadAcademic();
       });
@@ -1331,7 +1333,7 @@ export class StaffDashboardComponent implements OnInit {
     // Updated with environment literal
     this.http
       .delete(`${environment.apiUrl}/api/academic/delete/${id}`, { responseType: 'text' })
-      .subscribe(() => this.loadAcademic());
+      .pipe(finalize(() => this.view.markForCheck())).subscribe(() => this.loadAcademic());
   }
 
   // Timetable
@@ -1341,7 +1343,7 @@ export class StaffDashboardComponent implements OnInit {
       .get<any[]>(
         `${environment.apiUrl}/api/timetable?course=${this.selectedCourse}&batch=${this.selectedBatch}`,
       )
-      .subscribe((d) => (this.timetableSlots = d));
+      .pipe(finalize(() => this.view.markForCheck())).subscribe((d) => (this.timetableSlots = d));
   }
 
   getSlot(day: string, slotKey: string): string {
@@ -1361,13 +1363,13 @@ export class StaffDashboardComponent implements OnInit {
     const payload = { ...this.editSlot, course: this.selectedCourse, batch: this.selectedBatch };
     if (payload.id) {
       // Updated with environment literal
-      this.http.put(`${environment.apiUrl}/api/timetable/${payload.id}`, payload).subscribe(() => {
+      this.http.put(`${environment.apiUrl}/api/timetable/${payload.id}`, payload).pipe(finalize(() => this.view.markForCheck())).subscribe(() => {
         this.slotEditOpen = false;
         this.loadTimetable();
       });
     } else {
       // Updated with environment literal
-      this.http.post(`${environment.apiUrl}/api/timetable`, payload).subscribe(() => {
+      this.http.post(`${environment.apiUrl}/api/timetable`, payload).pipe(finalize(() => this.view.markForCheck())).subscribe(() => {
         this.slotEditOpen = false;
         this.loadTimetable();
       });
@@ -1381,7 +1383,7 @@ export class StaffDashboardComponent implements OnInit {
       .get<any[]>(
         `${environment.apiUrl}/api/exam-timetable?course=${this.selectedCourse}&batch=${this.selectedBatch}`,
       )
-      .subscribe((d) => (this.examList = d));
+      .pipe(finalize(() => this.view.markForCheck())).subscribe((d) => (this.examList = d));
   }
 
   saveExam() {
@@ -1390,13 +1392,13 @@ export class StaffDashboardComponent implements OnInit {
       // Updated with environment literal
       this.http
         .put(`${environment.apiUrl}/api/exam-timetable/${this.editingId}`, payload)
-        .subscribe(() => {
+        .pipe(finalize(() => this.view.markForCheck())).subscribe(() => {
           this.cancelAEdit();
           this.loadExamTimetable();
         });
     } else {
       // Updated with environment literal
-      this.http.post(`${environment.apiUrl}/api/exam-timetable`, payload).subscribe(() => {
+      this.http.post(`${environment.apiUrl}/api/exam-timetable`, payload).pipe(finalize(() => this.view.markForCheck())).subscribe(() => {
         this.cancelAEdit();
         this.loadExamTimetable();
       });
@@ -1413,7 +1415,7 @@ export class StaffDashboardComponent implements OnInit {
     // Updated with environment literal
     this.http
       .delete(`${environment.apiUrl}/api/exam-timetable/${id}`)
-      .subscribe(() => this.loadExamTimetable());
+      .pipe(finalize(() => this.view.markForCheck())).subscribe(() => this.loadExamTimetable());
   }
 
   // Fees
@@ -1421,7 +1423,7 @@ export class StaffDashboardComponent implements OnInit {
     // Updated with environment literal
     this.http
       .get<any[]>(`${environment.apiUrl}/api/fees?course=${this.feeCourse}&batch=${this.feeBatch}`)
-      .subscribe((d) => (this.feeList = d));
+      .pipe(finalize(() => this.view.markForCheck())).subscribe((d) => (this.feeList = d));
   }
 
   saveFee() {
@@ -1429,13 +1431,13 @@ export class StaffDashboardComponent implements OnInit {
       // Updated with environment literal
       this.http
         .put(`${environment.apiUrl}/api/fees/${this.editingId}`, this.feeForm)
-        .subscribe(() => {
+        .pipe(finalize(() => this.view.markForCheck())).subscribe(() => {
           this.cancelAEdit();
           this.loadFees();
         });
     } else {
       // Updated with environment literal
-      this.http.post(`${environment.apiUrl}/api/fees`, this.feeForm).subscribe(() => {
+      this.http.post(`${environment.apiUrl}/api/fees`, this.feeForm).pipe(finalize(() => this.view.markForCheck())).subscribe(() => {
         this.cancelAEdit();
         this.loadFees();
       });
@@ -1450,7 +1452,7 @@ export class StaffDashboardComponent implements OnInit {
   deleteFee(id: number) {
     if (!confirm('Delete this fee record?')) return;
     // Updated with environment literal
-    this.http.delete(`${environment.apiUrl}/api/fees/${id}`).subscribe(() => this.loadFees());
+    this.http.delete(`${environment.apiUrl}/api/fees/${id}`).pipe(finalize(() => this.view.markForCheck())).subscribe(() => this.loadFees());
   }
 
   // Canteen
@@ -1458,7 +1460,7 @@ export class StaffDashboardComponent implements OnInit {
     // Updated with environment literal
     this.http
       .get<any[]>(`${environment.apiUrl}/api/canteen`)
-      .subscribe((d) => (this.canteenList = d));
+      .pipe(finalize(() => this.view.markForCheck())).subscribe((d) => (this.canteenList = d));
   }
 
   filteredCanteen() {
@@ -1471,13 +1473,13 @@ export class StaffDashboardComponent implements OnInit {
       // Updated with environment literal
       this.http
         .put(`${environment.apiUrl}/api/canteen/${this.editingId}`, payload)
-        .subscribe(() => {
+        .pipe(finalize(() => this.view.markForCheck())).subscribe(() => {
           this.cancelAEdit();
           this.loadCanteen();
         });
     } else {
       // Updated with environment literal
-      this.http.post(`${environment.apiUrl}/api/canteen`, payload).subscribe(() => {
+      this.http.post(`${environment.apiUrl}/api/canteen`, payload).pipe(finalize(() => this.view.markForCheck())).subscribe(() => {
         this.cancelAEdit();
         this.loadCanteen();
       });
@@ -1492,7 +1494,7 @@ export class StaffDashboardComponent implements OnInit {
   deleteCanteen(id: number) {
     if (!confirm('Delete this item?')) return;
     // Updated with environment literal
-    this.http.delete(`${environment.apiUrl}/api/canteen/${id}`).subscribe(() => this.loadCanteen());
+    this.http.delete(`${environment.apiUrl}/api/canteen/${id}`).pipe(finalize(() => this.view.markForCheck())).subscribe(() => this.loadCanteen());
   }
 
   // Notices
@@ -1500,7 +1502,7 @@ export class StaffDashboardComponent implements OnInit {
     // Updated with environment literal
     this.http
       .get<any[]>(`${environment.apiUrl}/api/notices`)
-      .subscribe((d) => (this.noticeList = d));
+      .pipe(finalize(() => this.view.markForCheck())).subscribe((d) => (this.noticeList = d));
   }
 
   saveNotice() {
@@ -1508,13 +1510,13 @@ export class StaffDashboardComponent implements OnInit {
       // Updated with environment literal
       this.http
         .put(`${environment.apiUrl}/api/notices/${this.editingId}`, this.noticeForm)
-        .subscribe(() => {
+        .pipe(finalize(() => this.view.markForCheck())).subscribe(() => {
           this.cancelAEdit();
           this.loadNotices();
         });
     } else {
       // Updated with environment literal
-      this.http.post(`${environment.apiUrl}/api/notices`, this.noticeForm).subscribe(() => {
+      this.http.post(`${environment.apiUrl}/api/notices`, this.noticeForm).pipe(finalize(() => this.view.markForCheck())).subscribe(() => {
         this.cancelAEdit();
         this.loadNotices();
       });
@@ -1529,7 +1531,7 @@ export class StaffDashboardComponent implements OnInit {
   deleteNotice(id: number) {
     if (!confirm('Delete this notice?')) return;
     // Updated with environment literal
-    this.http.delete(`${environment.apiUrl}/api/notices/${id}`).subscribe(() => this.loadNotices());
+    this.http.delete(`${environment.apiUrl}/api/notices/${id}`).pipe(finalize(() => this.view.markForCheck())).subscribe(() => this.loadNotices());
   }
 
   cancelAEdit() {
@@ -1559,7 +1561,7 @@ export class StaffDashboardComponent implements OnInit {
   }
 
   logout() {
-    this.http.post("/api/auth/logout", {}).subscribe();
+    this.http.post("/api/auth/logout", {}).pipe(finalize(() => this.view.markForCheck())).subscribe();
     localStorage.clear();
     this.router.navigate(['/login']);
   }

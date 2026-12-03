@@ -1,4 +1,5 @@
-import { Component, OnInit } from '@angular/core';
+import { finalize } from 'rxjs';
+import { Component, OnInit, ChangeDetectorRef, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
@@ -807,6 +808,7 @@ import { environment } from '../../environments/environment';
   ],
 })
 export class StudentDashboardComponent implements OnInit {
+  private readonly view = inject(ChangeDetectorRef);
   studentName = '';
   username = '';
   course = '';
@@ -841,14 +843,14 @@ export class StudentDashboardComponent implements OnInit {
     // Updated with environment literal
     this.http
       .get<any[]>(`${environment.apiUrl}/api/academic/student/${this.username}`)
-      .subscribe((d) => (this.myRecords = d));
+      .pipe(finalize(() => this.view.markForCheck())).subscribe((d) => (this.myRecords = d));
   }
 
   loadTimetable() {
     // Updated with environment literal
     this.http
       .get<any[]>(`${environment.apiUrl}/api/timetable?course=${this.course}&batch=${this.batch}`)
-      .subscribe((d) => (this.timetableSlots = d));
+      .pipe(finalize(() => this.view.markForCheck())).subscribe((d) => (this.timetableSlots = d));
   }
 
   getSlot(day: string, slotKey: string): string {
@@ -862,21 +864,21 @@ export class StudentDashboardComponent implements OnInit {
       .get<any[]>(
         `${environment.apiUrl}/api/exam-timetable?course=${this.course}&batch=${this.batch}`,
       )
-      .subscribe((d) => (this.examList = d));
+      .pipe(finalize(() => this.view.markForCheck())).subscribe((d) => (this.examList = d));
   }
 
   loadFee() {
     // Updated with environment literal
     this.http
       .get<any>(`${environment.apiUrl}/api/fees/student/${this.username}`)
-      .subscribe({ next: (d) => (this.feeRecord = d), error: () => (this.feeRecord = null) });
+      .pipe(finalize(() => this.view.markForCheck())).subscribe({ next: (d) => (this.feeRecord = d), error: () => (this.feeRecord = null) });
   }
 
   loadCanteen() {
     // Updated with environment literal
     this.http
       .get<any[]>(`${environment.apiUrl}/api/canteen`)
-      .subscribe((d) => (this.canteenList = d));
+      .pipe(finalize(() => this.view.markForCheck())).subscribe((d) => (this.canteenList = d));
   }
 
   filteredCanteen() {
@@ -887,11 +889,11 @@ export class StudentDashboardComponent implements OnInit {
     // Updated with environment literal
     this.http
       .get<any[]>(`${environment.apiUrl}/api/notices`)
-      .subscribe((d) => (this.noticeList = d));
+      .pipe(finalize(() => this.view.markForCheck())).subscribe((d) => (this.noticeList = d));
   }
 
   logout() {
-    this.http.post("/api/auth/logout", {}).subscribe();
+    this.http.post("/api/auth/logout", {}).pipe(finalize(() => this.view.markForCheck())).subscribe();
     localStorage.clear();
     this.router.navigate(['/login']);
   }

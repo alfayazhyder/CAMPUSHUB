@@ -1,4 +1,5 @@
-import { Component, OnInit } from '@angular/core';
+import { finalize } from 'rxjs';
+import { Component, OnInit, ChangeDetectorRef, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
@@ -677,6 +678,7 @@ import { environment } from '../../environments/environment';
   ],
 })
 export class AdminDashboardComponent implements OnInit {
+  private readonly view = inject(ChangeDetectorRef);
   currentView = 'home';
   members: any[] = [];
   totalStudents = 0;
@@ -713,13 +715,13 @@ export class AdminDashboardComponent implements OnInit {
     // Updated with environment literal
     this.http
       .get<any[]>(`${environment.apiUrl}/api/auth/members?role=STUDENT`)
-      .subscribe((d) => (this.totalStudents = d.length));
+      .pipe(finalize(() => this.view.markForCheck())).subscribe((d) => (this.totalStudents = d.length));
     this.http
       .get<any[]>(`${environment.apiUrl}/api/auth/members?role=TEACHER`)
-      .subscribe((d) => (this.totalTeachers = d.length));
+      .pipe(finalize(() => this.view.markForCheck())).subscribe((d) => (this.totalTeachers = d.length));
     this.http
       .get<any[]>(`${environment.apiUrl}/api/auth/members?role=NON_TEACHER`)
-      .subscribe((d) => (this.totalNonTeachers = d.length));
+      .pipe(finalize(() => this.view.markForCheck())).subscribe((d) => (this.totalNonTeachers = d.length));
   }
 
   loadStudentView() {
@@ -731,7 +733,7 @@ export class AdminDashboardComponent implements OnInit {
   loadStudentsByFilter() {
     // Updated with environment literal
     const url = `${environment.apiUrl}/api/auth/members?role=STUDENT&course=${this.selectedCourse}&batch=${this.selectedBatch}`;
-    this.http.get<any[]>(url).subscribe((d) => (this.members = d));
+    this.http.get<any[]>(url).pipe(finalize(() => this.view.markForCheck())).subscribe((d) => (this.members = d));
   }
 
   loadTeachingStaff() {
@@ -740,7 +742,7 @@ export class AdminDashboardComponent implements OnInit {
     // Updated with environment literal
     this.http
       .get<any[]>(`${environment.apiUrl}/api/auth/members?role=TEACHER`)
-      .subscribe((d) => (this.members = d));
+      .pipe(finalize(() => this.view.markForCheck())).subscribe((d) => (this.members = d));
   }
 
   loadNonTeachingStaff() {
@@ -749,7 +751,7 @@ export class AdminDashboardComponent implements OnInit {
     // Updated with environment literal
     this.http
       .get<any[]>(`${environment.apiUrl}/api/auth/members?role=NON_TEACHER`)
-      .subscribe((d) => (this.members = d));
+      .pipe(finalize(() => this.view.markForCheck())).subscribe((d) => (this.members = d));
   }
 
   saveStudent() {
@@ -774,14 +776,14 @@ export class AdminDashboardComponent implements OnInit {
       // Updated with environment literal
       this.http
         .put(`${environment.apiUrl}/api/auth/members/${this.editingId}`, payload)
-        .subscribe(() => {
+        .pipe(finalize(() => this.view.markForCheck())).subscribe(() => {
           this.resetForm();
           reload();
           this.loadStats();
         });
     } else {
       // Updated with environment literal
-      this.http.post(`${environment.apiUrl}/api/auth/add-member`, payload).subscribe({
+      this.http.post(`${environment.apiUrl}/api/auth/add-member`, payload).pipe(finalize(() => this.view.markForCheck())).subscribe({
         next: () => {
           this.resetForm();
           reload();
@@ -806,7 +808,7 @@ export class AdminDashboardComponent implements OnInit {
   deleteMember(id: number) {
     if (!confirm('Are you sure you want to delete this member?')) return;
     // Updated with environment literal
-    this.http.delete(`${environment.apiUrl}/api/auth/members/${id}`).subscribe(() => {
+    this.http.delete(`${environment.apiUrl}/api/auth/members/${id}`).pipe(finalize(() => this.view.markForCheck())).subscribe(() => {
       this.members = this.members.filter((m) => m.id !== id);
       this.loadStats();
     });
@@ -828,7 +830,7 @@ export class AdminDashboardComponent implements OnInit {
   }
 
   logout() {
-    this.http.post("/api/auth/logout", {}).subscribe();
+    this.http.post("/api/auth/logout", {}).pipe(finalize(() => this.view.markForCheck())).subscribe();
     localStorage.clear();
     this.router.navigate(['/login']);
   }

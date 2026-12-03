@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { finalize } from 'rxjs';
+import { Component, ChangeDetectorRef, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -364,6 +365,7 @@ import { environment } from '../../environments/environment';
   ],
 })
 export class LoginComponent {
+  private readonly view = inject(ChangeDetectorRef);
   selectedRole = '';
   username = '';
   password = '';
@@ -404,7 +406,7 @@ export class LoginComponent {
     const loginData = { username: this.username.toUpperCase().trim(), password: this.password };
 
     // Updated with environment template literal
-    this.http.post<any>(`${environment.apiUrl}/api/auth/login`, loginData).subscribe({
+    this.http.post<any>(`${environment.apiUrl}/api/auth/login`, loginData).pipe(finalize(() => this.view.markForCheck())).subscribe({
       next: (user) => {
         this.isLoading = false;
         localStorage.setItem('userId', String(user.id));
